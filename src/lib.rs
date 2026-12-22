@@ -24,6 +24,9 @@
 //! `prefetch` and `warpLevel` as on a [`Cog`] ([`zarr`]; `wxy-zarr` and
 //! zarrs decode the chunks).
 //!
+//! The currents page uses `turnUv` ([`vectors`]): wxy-warp's turn of
+//! vector components to a view's axes.
+//!
 //! [`render`] holds the part that does not touch JavaScript, so it is
 //! tested natively against the wxylib/fixtures COGs.
 
@@ -31,6 +34,7 @@ pub mod explore;
 pub mod plan;
 pub mod ranges;
 pub mod render;
+pub mod vectors;
 pub mod zarr;
 
 #[cfg(target_arch = "wasm32")]
@@ -164,6 +168,28 @@ mod bindings {
         resolver: String,
     ) -> String {
         crate::explore::plan_json(&xml, &base, band, &req, &resolver)
+    }
+
+    /// Turn vector components sampled at the cell centres of a grid
+    /// (`gt`, `ncol` by `nrow`, in `dst_crs`) from `frame` (`east-north`
+    /// or `grid`) components of `src_crs` to the grid's axes, with
+    /// wxy-warp's rotation (design m39). Returns `u` then `v`, one array.
+    #[wasm_bindgen(js_name = turnUv)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn turn_uv(
+        src_crs: String,
+        frame: String,
+        dst_crs: String,
+        gt: Vec<f64>,
+        ncol: usize,
+        nrow: usize,
+        mut u: Vec<f64>,
+        mut v: Vec<f64>,
+    ) -> Result<Vec<f64>, JsError> {
+        crate::vectors::turn_uv(&src_crs, &frame, &dst_crs, &gt, ncol, nrow, &mut u, &mut v)
+            .map_err(|e| JsError::new(&e))?;
+        u.extend(v);
+        Ok(u)
     }
 
     /// A pair of CRS transforms (proj4rs): EPSG codes or proj strings.

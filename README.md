@@ -117,6 +117,21 @@ horizon, where one box asks for 54 tiles of overview 2 (13.7 MB).
 The planner is in rwarp after 0.5.0, so `Cargo.toml` patches rwarp to
 its commit until a release has it.
 
+## Currents, plain and turned
+
+`www/currents.html` draws one day of Copernicus Marine DUACS surface
+geostrophic currents (`ugos`, `vgos`, 0.125 degree) in six views: south
+polar stereographic (EPSG:3031, whole ocean and Drake Passage), EPSG:3413,
+a North America Lambert conformal conic, a Pacific-centred Equal Earth and
+UTM 56 S as the control. Each view is drawn twice: plain, with east and
+north used as the map's x and y (what warping the two bands as scalars
+gives), and turned by `turnUv`, which calls wxy-warp's `Rotation` (design
+m39) for the arrow lattice. The store is read in the page from the public
+time-chunked ARCO Zarr, one 512-row band of chunks at a time;
+`www/blosc.js` decodes blosc/LZ4 with no library, after the reader in
+mdsumner/nuyina-underway's voyage map. A second background shows the angle
+a plain warp misses.
+
 ## Sentinel-2 on a web map
 
 The landing page (`www/index.html`, the Pages root) lists the examples.
