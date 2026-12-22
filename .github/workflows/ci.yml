@@ -31,6 +31,8 @@ jobs:
         run: node scripts/zarrmeta-test.mjs
         env:
           WXY_FIXTURES: ${{ github.workspace }}/fixtures
+      - name: Virtual store reader tests
+        run: node scripts/refstore-test.mjs
       - name: wasm-bindgen-cli at the locked version
         run: |
           v=$(grep -A1 'name = "wasm-bindgen"$' Cargo.lock | grep version | cut -d'"' -f2)

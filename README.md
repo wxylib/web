@@ -82,6 +82,36 @@ horizon, where one box asks for 54 tiles of overview 2 (13.7 MB).
   chunk the plan did not name reads as empty and is not fetched, so the
   plan decides the requests. An array with dims before y and x (time,
   band) is drawn at index 0 of each.
+- A virtual store is read the same way: an Icechunk repository, a
+  Kerchunk Parquet store or a byterefs (mdim-refs) table, whose chunks
+  are byte ranges of other files. `www/refstore.js` answers each Zarr
+  key: `zarr.json` documents as Zarr v3 (Kerchunk's v2 metadata and a
+  table's codec rows rewritten; imagecodecs' `imagecodecs_delta`, the
+  TIFF horizontal predictor, named `HorizontalDeltaCodec`), and each
+  chunk as its referenced bytes, found through Icechunk's manifests
+  (Earthmover's `@earthmover/icechunk` browser build, with its HTTP
+  virtual-chunk fetcher, chunks authorised for the repository's own
+  origin), a Kerchunk `refs.<i>.parq` row or a table row (Parquet read
+  with hyparquet). `Zarr.openStore(store, ...)` opens the arrays over
+  that store (`src/jsstore.rs`) and zarrs decodes the chunks, with
+  wxy-predictor's codec registered at runtime. A root group without
+  `multiscales` gets one from its arrays' `overview_of` attributes
+  (byterefs proposal 0006), each level with its own transform. A
+  directory holding `icechunk/`, `kerchunk/` and `flat/` views, as
+  raad.virtualize publishes them, opens its Icechunk view, and a
+  source.coop page URL is read from data.source.coop.
+- GEBCO 2026 (15 arc-second elevation, `ausantarctic/gebco` on
+  source.coop) is on the page in all four forms: the Icechunk, Kerchunk
+  and byterefs views of the COG's tiles, and the COG itself. All four
+  make the same plan and draw the same picture, value for value, on the
+  globe (14 chunks of levels 5 to 7, 3.1 MB) and at EPSG:3031 (30
+  chunks, 8.2 MB); the COG reads the same tiles in fewer, merged range
+  requests.
+
+  ![The globe over Australia and Antarctica, drawn from GEBCO 2026
+  through its Icechunk repository: 14 chunks of three overview
+  levels](docs/img/zarr-gebco-icechunk.jpg)
+
 - The store with data is `www/data/zarr/ghrsst-mur-20240115.zarr`: one
   day of GHRSST MUR at 0.125 degree with three levels of 2 x 2 averages,
   in chunks of 180 x 180 (6 MB; a `wxy warp` of the COG, then

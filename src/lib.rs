@@ -40,6 +40,8 @@ pub mod zarr;
 #[cfg(target_arch = "wasm32")]
 mod fetch;
 #[cfg(target_arch = "wasm32")]
+mod jsstore;
+#[cfg(target_arch = "wasm32")]
 mod zarrfetch;
 
 #[cfg(target_arch = "wasm32")]
@@ -387,7 +389,41 @@ mod bindings {
     #[wasm_bindgen]
     pub struct Zarr {
         levels: Rc<crate::zarr::ZarrLevels>,
-        store: Arc<crate::zarrfetch::FetchStore>,
+        store: Rc<Counted>,
+    }
+
+    /// The store under a [`Zarr`], for its request and byte counts.
+    enum Counted {
+        Fetch(Arc<crate::zarrfetch::FetchStore>),
+        Js(Arc<crate::jsstore::JsStore>),
+    }
+
+    impl Counted {
+        fn stats(&self) -> (u64, u64) {
+            match self {
+                Counted::Fetch(s) => s.stats(),
+                Counted::Js(s) => s.stats(),
+            }
+        }
+    }
+
+    /// Open `paths` in `storage` as the levels of one source.
+    async fn open_levels(
+        storage: Arc<dyn zarrs_storage::AsyncReadableStorageTraits>,
+        paths: &[String],
+        levels: &[f64],
+        crs: &str,
+    ) -> Result<crate::zarr::ZarrLevels, JsError> {
+        let err = |e: String| JsError::new(&e);
+        let levels = plan::levels_from_flat(levels).map_err(err)?;
+        let mut datasets = Vec::new();
+        for p in paths {
+            let ds = wxy_zarr::open(storage.clone(), p)
+                .await
+                .map_err(|e| JsError::new(&format!("{p}: {e}")))?;
+            datasets.push(ds);
+        }
+        crate::zarr::ZarrLevels::new(datasets, &levels, crs).map_err(err)
     }
 
     #[wasm_bindgen]
@@ -403,20 +439,34 @@ mod bindings {
             levels: Vec<f64>,
             crs: String,
         ) -> Result<Zarr, JsError> {
-            let err = |e: String| JsError::new(&e);
-            let levels = plan::levels_from_flat(&levels).map_err(err)?;
             let store = Arc::new(crate::zarrfetch::FetchStore::new(&base));
-            let mut datasets = Vec::new();
-            for p in &paths {
-                let ds = wxy_zarr::open(store.clone(), p)
-                    .await
-                    .map_err(|e| JsError::new(&format!("{p}: {e}")))?;
-                datasets.push(ds);
-            }
-            let levels = crate::zarr::ZarrLevels::new(datasets, &levels, &crs).map_err(err)?;
+            let levels = open_levels(store.clone(), &paths, &levels, &crs).await?;
             Ok(Zarr {
                 levels: Rc::new(levels),
-                store,
+                store: Rc::new(Counted::Fetch(store)),
+            })
+        }
+
+        /// Open the arrays at `paths` in a store answered by JavaScript:
+        /// `store.get(key)` resolves to the bytes of a key (`zarr.json`
+        /// documents, chunks) or to `null`. This is how a virtual store
+        /// (Icechunk, Kerchunk Parquet, a byterefs table) is read: the
+        /// page finds each chunk's bytes, zarrs decodes them. `levels`
+        /// and `crs` as `open` takes them.
+        #[wasm_bindgen(js_name = openStore)]
+        pub async fn open_store(
+            store: JsValue,
+            paths: Vec<String>,
+            levels: Vec<f64>,
+            crs: String,
+        ) -> Result<Zarr, JsError> {
+            crate::jsstore::register_predictor();
+            let store =
+                Arc::new(crate::jsstore::JsStore::new(store).map_err(|e| JsError::new(&e))?);
+            let levels = open_levels(store.clone(), &paths, &levels, &crs).await?;
+            Ok(Zarr {
+                levels: Rc::new(levels),
+                store: Rc::new(Counted::Js(store)),
             })
         }
 
