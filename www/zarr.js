@@ -4,10 +4,12 @@
 // then fetched and drawn by its plan.
 import init, { Cog, Transform, Zarr, planView } from "./pkg/wxy_web.js";
 import { openZarr, flatLevels } from "./zarrmeta.js";
+import { openVirtual, dataUrl } from "./refstore.js";
 
 const FIXTURES = "https://raw.githubusercontent.com/wxylib/fixtures/main/";
 const GHRSST = "https://data.source.coop/ausantarctic/ghrsst-mur-v2/2024/01/15/" +
   "20240115090000-JPL-L4_GHRSST-SSTfnd-MUR-GLOB-v02.0-fv04.1_analysed_sst.tif";
+const GEBCO = "https://data.source.coop/ausantarctic/gebco/";
 const LOOSE = new URLSearchParams(location.search).has("loose");
 const HERE = new URL("./data/zarr/", import.meta.url).href;
 // `plan: true` is a store of zarr.json files alone: planned, never fetched
@@ -19,11 +21,17 @@ const SOURCES = [
   { name: "The same grid with no overviews (Zarr metadata, 1 array)",
     url: HERE + "mur-full-resolution.zarr/analysed_sst", view: "seam", plan: true },
   { name: "GHRSST MUR sea surface temperature, one day (COG, source.coop)", url: GHRSST, view: "south" },
+  { name: "GEBCO 2026 elevation, 15 arc-second (Icechunk of the COG's tiles, 8 levels, source.coop)",
+    url: GEBCO + "virtual/gebco-2026/icechunk", view: "globe" },
+  { name: "The same, as Kerchunk Parquet references", url: GEBCO + "virtual/gebco-2026/kerchunk", view: "globe" },
+  { name: "The same, as a byterefs table (arrays.json + Parquet)", url: GEBCO + "virtual/gebco-2026/flat",
+    view: "globe" },
+  { name: "The same GEBCO 2026, the COG itself", url: GEBCO + "GEBCO_2026.tif", view: "globe" },
   { name: "World, 0.5 degree (COG, wxylib/fixtures)", url: FIXTURES + "cog/world-int16-deflate.tif", view: "globe" },
   { name: "Antarctic, 12 km, polar stereographic (COG, wxylib/fixtures)",
     url: FIXTURES + "cog/polar-f32-zstd-bigtiff.tif", view: "globe" },
   { name: "World, 0.5 degree (Zarr, wxylib/fixtures)", url: FIXTURES + "zarr/world-int16-spatial.zarr/data", view: "globe" },
-  { name: "Your own COG or Zarr URL", url: "", view: "globe" },
+  { name: "Your own COG, Zarr, Icechunk or Kerchunk URL", url: "", view: "globe" },
 ];
 
 const R = 6371000;
@@ -74,10 +82,18 @@ async function getJson(url) {
   return r.json();
 }
 
+// URLs opened as virtual stores without trying plain Zarr first
+const VIRTUAL = /\/(icechunk|kerchunk|flat)\/?$|\/arrays\.json$|\/\.zmetadata$/;
+
 async function openSource(url, planOnly = false) {
   url = url.trim();
+  if (/^https:\/\/source\.coop\//.test(url)) url = dataUrl(url);
   planOnly = planOnly || SOURCES.some((s) => s.plan && s.url === url);
-  if (!url) { say("Paste the URL of a COG, or of a Zarr v3 array or multiscales group, served with CORS."); return false; }
+  if (!url) {
+    say("Paste the URL of a COG, of a Zarr v3 array or multiscales group, or of an Icechunk repo, Kerchunk " +
+        "Parquet store or byterefs table, served with CORS.");
+    return false;
+  }
   say("Opening " + url + " ...");
   try {
     if (/\.tiff?($|\?)/i.test(url)) {
@@ -91,7 +107,18 @@ async function openSource(url, planOnly = false) {
       source = { kind: "cog", url, cog, zarr: null, crs: cog.sourceCrs(), levels, flat, bytesPerCell: null,
                  note: `COG, ${info.dtype}, ${levels.length} levels` };
     } else {
-      const z = await openZarr(url, getJson);
+      // a virtual store (Icechunk, Kerchunk, byterefs): its keys are answered here, its chunks decoded in wasm
+      let virtual = null;
+      if (VIRTUAL.test(url)) virtual = await openVirtual(url);
+      let z;
+      if (virtual) z = await openZarr("", virtual.getJson);
+      else {
+        try { z = await openZarr(url, getJson); }
+        catch (e) {
+          try { virtual = await openVirtual(url); } catch { throw e; }
+          z = await openZarr("", virtual.getJson);
+        }
+      }
       const flat = flatLevels(z.levels);
       // the arrays behind the levels, for fetch and draw; a store that
       // cannot be read this way is still planned
@@ -100,7 +127,11 @@ async function openSource(url, planOnly = false) {
         if (!z.lastTwo) why = "not drawn: y and x are not the last two dimensions";
         else {
           // warps read the plan's chunks and nothing else (?loose: what they ask for)
-          try { zarr = await Zarr.open(z.base, z.paths, flat, z.crs); zarr.readHeldOnly(!LOOSE); }
+          try {
+            zarr = virtual ? await Zarr.openStore(virtual.store, z.paths, flat, z.crs)
+                           : await Zarr.open(z.base, z.paths, flat, z.crs);
+            zarr.readHeldOnly(!LOOSE);
+          }
           catch (e) { why = "not drawn: " + String(e.message || e); }
         }
       }
@@ -110,7 +141,7 @@ async function openSource(url, planOnly = false) {
         if (d.length > 2) dims = `, at index 0 of ${d.slice(0, -2).map(([n]) => n).join(", ")}`;
       }
       source = { kind: "zarr", url, cog: null, zarr, crs: z.crs, levels: z.levels, flat,
-                 bytesPerCell: z.bytesPerCell, opened: zarr ? zarr.stats() : null, note: `Zarr ${z.dtype}, ${z.kind}${dims}${why ? " (" + why + ")" : ""}` };
+                 bytesPerCell: z.bytesPerCell, opened: zarr ? zarr.stats() : null, note: `${virtual ? virtual.about + ", read as " : ""}Zarr ${z.dtype}, ${z.kind}${dims}${why ? " (" + why + ")" : ""}` };
     }
   } catch (e) {
     source = null;

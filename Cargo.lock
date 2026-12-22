@@ -2765,6 +2765,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "wxy-predictor"
+version = "0.0.1"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
+dependencies = [
+ "inventory",
+ "zarrs_codec",
+ "zarrs_data_type",
+ "zarrs_metadata",
+ "zarrs_plugin",
+]
+
+[[package]]
 name = "wxy-source"
 version = "0.0.1"
 source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
@@ -2818,10 +2830,12 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "wxy-domain",
+ "wxy-predictor",
  "wxy-source",
  "wxy-tiff",
  "wxy-warp",
  "wxy-zarr",
+ "zarrs_codec",
  "zarrs_storage",
 ]
 

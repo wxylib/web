@@ -97,7 +97,7 @@
     </label>
   </div>
   <div class="url">
-    <input id="url" type="url" spellcheck="false" aria-label="COG or Zarr URL">
+    <input id="url" type="url" spellcheck="false" aria-label="COG, Zarr, Icechunk or Kerchunk URL">
     <button id="go">Open</button>
   </div>
   <div class="checks">
@@ -123,6 +123,10 @@
     <code>spatial:</code> and <code>proj:</code> attributes). The plan is then fetched, a COG's tiles in merged range
     requests and a Zarr's chunks one request each (decoded by zarrs), and each screen tile warped by
     <code>wxy-warp</code> from the level its plan gave it.
+    A virtual store (an Icechunk repo, Kerchunk Parquet references or a byterefs table) is read as Zarr: the page
+    finds each chunk's bytes in the files the store points at (Icechunk through
+    <a href="https://www.npmjs.com/package/@earthmover/icechunk">icechunk-js</a>), zarrs decodes them, and sibling
+    arrays marked <code>overview_of</code> become the levels.
     CRS through proj4rs. Sources must be served with CORS.
     <a href="https://github.com/wxylib/web">wxylib/web</a>; <a href="index.html">all examples</a>.</footer>
 </main>
