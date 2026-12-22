@@ -2432,7 +2432,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vrt-model"
 version = "0.0.1"
-source = "git+https://github.com/wxylib/core?rev=a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d#a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
 dependencies = [
  "quick-xml 0.38.4",
  "thiserror",
@@ -2750,7 +2750,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 [[package]]
 name = "wxy-domain"
 version = "0.0.1"
-source = "git+https://github.com/wxylib/core?rev=a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d#a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
 dependencies = [
  "vaster",
 ]
@@ -2758,7 +2758,7 @@ dependencies = [
 [[package]]
 name = "wxy-geozarr"
 version = "0.0.1"
-source = "git+https://github.com/wxylib/core?rev=a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d#a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
 dependencies = [
  "serde_json",
  "thiserror",
@@ -2767,7 +2767,7 @@ dependencies = [
 [[package]]
 name = "wxy-source"
 version = "0.0.1"
-source = "git+https://github.com/wxylib/core?rev=a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d#a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
 dependencies = [
  "async-trait",
  "futures",
@@ -2778,7 +2778,7 @@ dependencies = [
 [[package]]
 name = "wxy-tiff"
 version = "0.0.1"
-source = "git+https://github.com/wxylib/core?rev=a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d#a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
 dependencies = [
  "async-tiff",
  "async-trait",
@@ -2791,7 +2791,7 @@ dependencies = [
 [[package]]
 name = "wxy-warp"
 version = "0.0.1"
-source = "git+https://github.com/wxylib/core?rev=a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d#a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
 dependencies = [
  "controlledburn",
  "proj4rs",
@@ -2828,7 +2828,7 @@ dependencies = [
 [[package]]
 name = "wxy-zarr"
 version = "0.0.1"
-source = "git+https://github.com/wxylib/core?rev=a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d#a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d"
+source = "git+https://github.com/wxylib/core?rev=be5f9e53c43ef543bb672f08cefaaa43bb892c92#be5f9e53c43ef543bb672f08cefaaa43bb892c92"
 dependencies = [
  "async-trait",
  "futures",

@@ -13,13 +13,13 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 # wxylib/core pinned by git rev; bump together.
-wxy-domain = { git = "https://github.com/wxylib/core", rev = "a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d" }
-wxy-source = { git = "https://github.com/wxylib/core", rev = "a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d" }
-wxy-tiff = { git = "https://github.com/wxylib/core", rev = "a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d" }
-wxy-warp = { git = "https://github.com/wxylib/core", rev = "a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d" }
-wxy-zarr = { git = "https://github.com/wxylib/core", rev = "a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d" }
+wxy-domain = { git = "https://github.com/wxylib/core", rev = "be5f9e53c43ef543bb672f08cefaaa43bb892c92" }
+wxy-source = { git = "https://github.com/wxylib/core", rev = "be5f9e53c43ef543bb672f08cefaaa43bb892c92" }
+wxy-tiff = { git = "https://github.com/wxylib/core", rev = "be5f9e53c43ef543bb672f08cefaaa43bb892c92" }
+wxy-warp = { git = "https://github.com/wxylib/core", rev = "be5f9e53c43ef543bb672f08cefaaa43bb892c92" }
+wxy-zarr = { git = "https://github.com/wxylib/core", rev = "be5f9e53c43ef543bb672f08cefaaa43bb892c92" }
 # the VRT model and planner, for the VRT discovery page
-vrt-model = { git = "https://github.com/wxylib/core", rev = "a274ef4c3620eaa0dbdeaf4d230150c564ce3b3d" }
+vrt-model = { git = "https://github.com/wxylib/core", rev = "be5f9e53c43ef543bb672f08cefaaa43bb892c92" }
 # the storage trait wxy-zarr opens arrays through (zarrs), for a store
 # over fetch
 zarrs_storage = { version = "0.4.5", features = ["async"] }
